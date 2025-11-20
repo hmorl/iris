@@ -5,3 +5,6 @@
 [submodule "vendor/raylib"]
 	path = vendor/raylib
 	url = https://github.com/raysan5/raylib
+[submodule "vendor/libvidframe"]
+	path = vendor/libvidframe
+	url = git@github.com:hmorl/libvidframe.git

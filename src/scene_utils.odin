@@ -160,9 +160,9 @@ interp :: proc(easing: ease.Ease, begin, end: $Value, t: $T) -> Value {
 	return begin + (end - begin) * ease.ease(easing, t)
 }
 
-lerp :: proc(begin, end: $T, t: f64) -> T {
-	return ease(ease.Ease.Linear, begin, end, t)
-}
+// lerp :: proc(begin, end: $T, t: f64) -> T {
+// 	return ease(ease.Ease.Linear, begin, end, t)
+// }
 
 
 /******************************************************************************
@@ -203,13 +203,17 @@ Shader_Uniform :: union {
 	rl.Vector2,
 	rl.Color,
 	rl.Vector4,
+	rl.Texture2D,
 }
 
 set_shader_uniform :: proc(shader: rl.Shader, name: cstring, val: Shader_Uniform) {
 	value := val
 	data_type: rl.ShaderUniformDataType
 
-	switch _ in val {
+	switch v in val {
+	case rl.Texture:
+		rl.SetShaderValueTexture(shader, rl.GetShaderLocation(shader, name), v)
+		return
 	case bool:
 		data_type = rl.ShaderUniformDataType.INT
 	case f32:
@@ -260,7 +264,6 @@ resize_render_texture :: proc(texture: ^rl.RenderTexture2D, width: i32, height: 
 	}
 
 	rl.SetTextureFilter(texture.texture, rl.TextureFilter.BILINEAR)
-
 }
 
 

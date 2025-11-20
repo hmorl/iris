@@ -42,7 +42,19 @@ draw_scene :: proc(scene: ^Scene, params: Params, texture: rl.RenderTexture2D) {
 	scene.draw(scene.data, params, texture)
 }
 
+draw_ui_overlay :: proc(scene: ^Scene) {
+
+	rl.DrawText(strings.unsafe_string_to_cstring(scene.name), 10, 10, 20, rl.WHITE)
+
+}
+
+Scene_Param :: struct {
+	param:  Action_Param,
+	is_new: bool,
+}
+
 Params :: struct {
+	iris_dir:          string,
 	width, height:     i32,
 	width_f, height_f: f32,
 	center:            [2]i32,
@@ -59,6 +71,8 @@ Params :: struct {
 	rms_smooth:        f32,
 	centroid:          f32,
 	centroid_smooth:   f32,
+	scene_params:      [3]Scene_Param,
+	trigger:           bool,
 }
 
 @(private)
@@ -66,7 +80,13 @@ smooth :: proc(current: f32, new: f32, amount: f32) -> f32 {
 	return new * (1.0 - amount) + current * amount
 }
 
-init_params :: proc(params: ^Params, initial_width, initial_height: i32, buffer_size: i32) {
+init_params :: proc(
+	params: ^Params,
+	iris_dir: string,
+	initial_width, initial_height: i32,
+	buffer_size: i32,
+) {
+	params.iris_dir = iris_dir
 	params.width, params.height = initial_width, initial_height
 	params.width_f, params.height_f = f32(initial_width), f32(initial_height)
 	params.audio = make([]f32, buffer_size)
@@ -81,6 +101,8 @@ update_params :: proc(
 	rms: f32,
 	spectrum: []f32,
 	centroid: f32,
+	scene_params: [3]Scene_Param,
+	trigger: bool,
 ) {
 	params.width, params.height = i32(render_bounds.x), i32(render_bounds.y)
 	params.width_f, params.height_f = render_bounds.x, render_bounds.y
@@ -123,4 +145,6 @@ update_params :: proc(
 
 	params.centroid = centroid
 	params.centroid_smooth = smooth(params.centroid_smooth, centroid, 0.2)
+	params.scene_params = scene_params
+	params.trigger = trigger
 }

@@ -20,8 +20,8 @@ Key_Map_Layer :: enum {
 }
 
 Action_Param :: struct {
-	value: int,
-	range: int,
+	value: f32,
+	range: f32,
 }
 
 Action_Type :: enum {
@@ -40,8 +40,12 @@ Action_Type :: enum {
 	scene_set_param_1,
 	scene_set_param_2,
 	scene_set_param_3,
+	trigger,
 	fx_toggle_warp,
 	fx_toggle_pixelate,
+	fx_toggle_grayscale,
+	fx_toggle_bloom,
+	fx_toggle_sphere,
 	fx_clear,
 }
 
@@ -70,7 +74,7 @@ enumerate_key_range_mappings :: proc(
 	action_type: Action_Type,
 ) {
 	for k, i in keys {
-		key_map[layer][k] = {action_type, Action_Param{i, len(keys)}}
+		key_map[layer][k] = {action_type, Action_Param{f32(i), f32(len(keys))}}
 	}
 }
 
@@ -95,9 +99,13 @@ key_mapper_initialize :: proc(key_mapper: ^Key_Mapper) {
 
 	key_mapper.mappings[.Scene_Mode][.ENTER] = {.enter_scene_mode, {}}
 	key_mapper.mappings[.Scene_Mode][.TAB] = {.enter_scene_mode, {}}
+	key_mapper.mappings[.Scene_Mode][.SPACE] = {.trigger, {}}
 
 	key_mapper.mappings[.Global_Fx_Mode][.W] = {.fx_toggle_warp, {}}
 	key_mapper.mappings[.Global_Fx_Mode][.P] = {.fx_toggle_pixelate, {}}
+	key_mapper.mappings[.Global_Fx_Mode][.G] = {.fx_toggle_grayscale, {}}
+	key_mapper.mappings[.Global_Fx_Mode][.B] = {.fx_toggle_bloom, {}}
+	key_mapper.mappings[.Global_Fx_Mode][.S] = {.fx_toggle_sphere, {}}
 	key_mapper.mappings[.Global_Fx_Mode][.BACKSPACE] = {.fx_clear, {}}
 
 	enumerate_key_range_mappings(
@@ -123,7 +131,7 @@ key_mapper_initialize :: proc(key_mapper: ^Key_Mapper) {
 
 	enumerate_key_range_mappings(
 		&key_mapper.mappings,
-		.Global_Scene_Mode,
+		.Global_Fx_Mode,
 		{.ONE, .TWO, .THREE, .FOUR, .FIVE, .SIX, .SEVEN, .EIGHT, .NINE, .ZERO},
 		.audio_input_level,
 	)

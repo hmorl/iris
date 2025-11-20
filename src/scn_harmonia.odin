@@ -8,13 +8,12 @@ import "core:fmt"
 import "core:time"
 import rl "vendor:raylib"
 
-Scene_Harmonia_State :: struct {
-}
+Scene_Harmonia_State :: struct {}
 
 make_scene_harmonia :: proc(params: Params) -> Scene {
 	scene: Scene
 
-	scene.name = "helloo"
+	scene.name = "HARMONIA"
 	state := new(Scene_Harmonia_State)
 	scene.data = state
 	scene.draw = Draw_Scene_Proc(scene_harmonia_draw)
